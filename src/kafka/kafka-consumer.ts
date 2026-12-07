@@ -116,9 +116,6 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
 
   private async runConsumer() {
     await this.consumer.run({
-      // One partition per topic: lets topics run in parallel so slow graph-events (20s wait) can't block the rest.
-      // shortcut: hardcoded to topic count (9), bump if KAFKA_TOPICS grows.
-      partitionsConsumedConcurrently: 9,
       eachMessage: async ({
         topic,
         partition,
