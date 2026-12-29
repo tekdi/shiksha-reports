@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../services/database.service';
+import { sourceTimestamps } from '../utils/source-timestamps';
 
 @Injectable()
 export class CohortMemberHandler {
@@ -34,6 +35,7 @@ export class CohortMemberHandler {
         CohortID: cohortId,
         MemberStatus: status,
         AcademicYearID: academicYearId,
+        ...sourceTimestamps(data),
       };
 
       // Include CohortMemberID if provided
@@ -169,6 +171,7 @@ export class CohortMemberHandler {
       await this.dbService.updateCohortMemberCustomFieldsById(
         cohortMembershipId,
         updates,
+        sourceTimestamps(data).sourceUpdatedAt,
       );
       this.logger.log(
         `Updated cohort member fields for ${cohortMembershipId}: ${Object.keys(

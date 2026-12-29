@@ -6,6 +6,7 @@ import {
   validateString,
   ValidationError,
 } from '../types';
+import { sourceTimestamps } from '../utils/source-timestamps';
 
 @Injectable()
 export class EventHandler {
@@ -93,6 +94,11 @@ export class EventHandler {
             data.eventData.registrationStartDate,
           ),
           registrationEndDate: coerceDate(data.eventData.registrationEndDate),
+          ...sourceTimestamps(
+            eventRepetitionData,
+            data.eventData,
+            data.eventDetailsData,
+          ),
         });
       }),
     );

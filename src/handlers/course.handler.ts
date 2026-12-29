@@ -8,6 +8,7 @@ import {
   validateString,
   ValidationError,
 } from '../types';
+import { sourceTimestamps } from '../utils/source-timestamps';
 const axios = require('axios');
 
 @Injectable()
@@ -77,6 +78,7 @@ export class CourseHandler {
         createdOn: data.createdOn || data.createdAt || null,
         completedOn: data.completedOn || data.issuedOn || null,
         certificateId: data.certificateId || null,
+        sourceUpdatedAt: sourceTimestamps(data).sourceUpdatedAt,
       };
 
       const result = await this.dbService.updateCourseTrackerStatus(

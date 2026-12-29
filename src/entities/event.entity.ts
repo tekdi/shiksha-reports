@@ -2,12 +2,11 @@ import {
   Column,
   Entity,
   PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
 } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'Events' })
-export class Event {
+export class Event extends BaseTimestamps {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
@@ -49,12 +48,6 @@ export class Event {
 
   @Column({ type: 'text', nullable: true })
   description: string | null;
-
-  @CreateDateColumn({ type: 'timestamp' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: 'timestamp' })
-  updatedAt: Date;
 
   @Column({ type: 'jsonb', nullable: true })
   meetingDetails: any | null;

@@ -26,6 +26,7 @@ import { ProjectTask } from 'src/entities/projectTask.entity';
 import { ProjectTaskTracking } from 'src/entities/projectTaskTracking.entity';
 import { ExternalCourseData, ExternalQuestionSetData, ExternalContentData } from 'src/types/cron.types';
 import { v4 as uuidv4 } from 'uuid';
+import { sourceTimestamps } from 'src/utils/source-timestamps';
 
 const MIME_TYPE_TO_CONTENT_TYPE: Record<string, string> = {
   'application/vnd.ekstep.h5p-archive': 'H5P',
@@ -164,8 +165,7 @@ export class TransformService {
         dob: data.dob,
         gender: data.gender,
         status: convertStatusToBoolean(data.status),
-        createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
-        updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
+        ...sourceTimestamps(data),
 
         // Add enrollmentId from main data
         userEnrollmentNumber: data.enrollmentId,
@@ -240,8 +240,7 @@ export class TransformService {
             AcademicYearID: cohort.academicYearId,
             CohortMemberID: cohort.cohortMemberId,
             StatusReason:cohort.statusReason,
-            CreatedAt: cohort.createdAt,
-            UpdatedAt: cohort.updatedAt,
+            ...sourceTimestamps(cohort),
           };
           cohortMembers.push(cohortMember);
         }
@@ -369,6 +368,7 @@ export class TransformService {
         tenantId: data.tenantId,
         cohortName: data.name,
         createdOn: data.createdAt ? new Date(data.createdAt) : undefined,
+        ...sourceTimestamps(data),
         parentId: data.parentId,
         type: correctedType,
         status: data.status,
@@ -427,6 +427,7 @@ export class TransformService {
         userId: data.userId,
         year: year,
         month: month,
+        ...sourceTimestamps(data),
       };
 
       return {
@@ -484,6 +485,7 @@ export class TransformService {
         attemptId: data.attemptId, // Use attemptId from source data
         assessmentType: data.assessmentType,
         evaluatedBy: (data as any).evaluatedBy || undefined,
+        ...sourceTimestamps(data),
       };
 
       const scoreDetails = data.scores || [];
@@ -516,6 +518,7 @@ export class TransformService {
         courseTrackingEndDate: data.completedOn
           ? new Date(data.completedOn)
           : undefined,
+        ...sourceTimestamps(data),
       };
 
       return transformedData;
@@ -561,8 +564,7 @@ export class TransformService {
         contentName: contentName,
         contentTrackingStatus: contentTrackingStatus,
         timeSpent: totalTimeSpent, // Round to nearest integer
-        createdAt: data.createdOn ? new Date(data.createdOn) : new Date(),
-        updatedAt: data.updatedOn ? new Date(data.updatedOn) : new Date(),
+        ...sourceTimestamps(data),
       };
 
       return transformedData;
@@ -595,6 +597,7 @@ export class TransformService {
                 platformRegnDate: platformRegnDate,
                 tenantRegnDate: platformRegnDate, // Same as platform date for new registrations
                 status: 'active',
+                ...sourceTimestamps(data),
                 // Include reason if provided (from tenant, role, or data level)
                 reason: (tenant as any).reason || (role as any).reason || (data as any).reason || undefined,
               };
@@ -931,7 +934,9 @@ export class TransformService {
         
         // CreatedBy <- null (as per mapping)
         CreatedBy: null,
-        
+
+        ...sourceTimestamps(data.projectTemplate, data),
+
         // TenantId and AcademicYear are default - no need to handle
       };
 
@@ -1019,7 +1024,8 @@ export class TransformService {
           // UpdatedBy <- null
           UpdatedBy: null,
           
-          // CreatedAt and UpdatedAt will use database defaults
+          // sourceCreatedAt / sourceUpdatedAt come from the event; createdOn / updatedOn are set by the DB
+          ...sourceTimestamps(task, data),
         };
 
         return transformedTask;
@@ -1115,6 +1121,7 @@ export class TransformService {
           LearningResource: task.learningResources || null,
           CreatedBy: task.createdBy || null,
           UpdatedBy: task.updatedBy || null,
+          ...sourceTimestamps(task, data),
         };
         allTasks.push(parentTask);
 
@@ -1147,6 +1154,7 @@ export class TransformService {
               LearningResource: child.learningResources || null,
               CreatedBy: child.createdBy || null,
               UpdatedBy: child.updatedBy || null,
+              ...sourceTimestamps(child, task, data),
             };
             allTasks.push(childTask);
           }
@@ -1197,6 +1205,7 @@ export class TransformService {
             CohortId: cohortId,
             CreatedBy: task.updatedBy || null,
             UpdatedBy: task.updatedBy || null,
+            ...sourceTimestamps(task, data),
           };
 
           trackingRecords.push(trackingRecord);
@@ -1217,6 +1226,7 @@ export class TransformService {
                 CohortId: cohortId,
                 CreatedBy: child.updatedBy || null,
                 UpdatedBy: child.updatedBy || null,
+                ...sourceTimestamps(child, task, data),
               };
 
               trackingRecords.push(childTrackingRecord);

@@ -2,9 +2,10 @@
 // ProjectTaskTracking.entity.ts
 // ==========================
 import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'ProjectTaskTracking' })
-export class ProjectTaskTracking {
+export class ProjectTaskTracking extends BaseTimestamps {
   @PrimaryColumn()
   ProjectTaskTrackingId: string;
 
@@ -24,9 +25,4 @@ export class ProjectTaskTracking {
   @Column({ type: 'uuid', nullable: true })
   UpdatedBy: string;
 
-  @Column({ type: 'timestamp', default: () => 'now()' })
-  CreatedAt: Date;
-
-  @Column({ type: 'timestamp', default: () => 'now()' })
-  UpdatedAt: Date;
 }

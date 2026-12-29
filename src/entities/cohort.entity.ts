@@ -1,7 +1,8 @@
 import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'Cohort' })
-export class Cohort {
+export class Cohort extends BaseTimestamps {
   @PrimaryColumn('uuid', { name: 'CohortID' })
   cohortId: string;
 

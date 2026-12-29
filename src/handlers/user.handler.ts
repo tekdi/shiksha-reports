@@ -8,6 +8,7 @@ import {
   validateString,
   ValidationError,
 } from '../types';
+import { sourceTimestamps } from '../utils/source-timestamps';
 
 @Injectable()
 export class UserHandler {
@@ -135,6 +136,7 @@ export class UserHandler {
         status: status,
         tenantRegnDate: data.createdAt ? new Date(data.createdAt) : undefined,
         reason: data.reason || undefined,
+        ...sourceTimestamps(data),
       };
 
       // Include roleId only if provided
@@ -157,7 +159,7 @@ export class UserHandler {
           fullName: `${data.user.firstName || ''} ${data.user.middleName ? data.user.middleName + ' ' : '' } ${data.user.lastName || ''}`.trim(),
           email: data.user.email,
           mobile: data.user.mobile?.toString(),
-          updatedAt: data.updatedAt ? new Date(data.updatedAt) : new Date(),
+          ...sourceTimestamps(data),
         };
 
         await this.dbService.saveUserProfileData(userUpdateData);
@@ -202,7 +204,7 @@ export class UserHandler {
           fullName: `${data.user.firstName || ''} ${data.user.middleName ? data.user.middleName + ' ' : '' } ${data.user.lastName || ''}`.trim(),
           email: data.user.email,
           mobile: data.user.mobile?.toString(),
-          updatedAt: data.updatedAt ? new Date(data.updatedAt) : new Date(),
+          ...sourceTimestamps(data),
         };
         await this.dbService.saveUserProfileData(userUpdateData);
         console.log(`[UserHandler] User profile updated for userId=${data.userId}`);
@@ -216,6 +218,7 @@ export class UserHandler {
         status: status,
         tenantRegnDate: data.createdAt ? new Date(data.createdAt) : new Date(),
         platformRegnDate: data.createdAt ? new Date(data.createdAt) : new Date(),
+        ...sourceTimestamps(data),
       };
 
       // Update registration tracker

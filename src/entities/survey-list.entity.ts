@@ -1,11 +1,12 @@
 import { Entity, PrimaryColumn, Column, Index } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'SurveyList' })
 @Index('idx_surveylist_tenant', ['tenantId'])
 @Index('idx_surveylist_active', ['isActive'])
 @Index('idx_surveylist_context', ['context'])
-@Index('idx_surveylist_created_at', ['createdAt'])
-export class SurveyList {
+@Index('idx_surveylist_created_at', ['sourceCreatedAt'])
+export class SurveyList extends BaseTimestamps {
   @PrimaryColumn('uuid', { name: 'SurveyID' })
   surveyId: string;
 
@@ -29,9 +30,6 @@ export class SurveyList {
 
   @Column({ name: 'Type', type: 'varchar', length: 50, nullable: true, default: null })
   type: string;
-
-  @Column({ name: 'CreatedAt', type: 'timestamptz', nullable: false })
-  createdAt: Date;
 
   @Column({ name: 'CreatedBy', type: 'uuid', nullable: false })
   createdBy: string;
