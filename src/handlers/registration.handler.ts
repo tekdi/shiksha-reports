@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../services/database.service';
 import { validateString, ValidationError } from '../types';
+import { sourceTimestamps } from '../utils/source-timestamps';
 
 export type RegistrationStatus = 'pending' | 'active' | 'inactive';
 
@@ -40,6 +41,7 @@ export class RegistrationHandler {
         platformRegnDate: data.platformRegnDate ? new Date(data.platformRegnDate) : new Date(),
         tenantRegnDate: data.tenantRegnDate ? new Date(data.tenantRegnDate) : new Date(),
         reason: data.reason,
+        ...sourceTimestamps(data),
       };
 
       const result = await this.dbService.upsertRegistrationTracker(registrationData);
@@ -73,6 +75,7 @@ export class RegistrationHandler {
         tenantId: data.tenantId,
         status: data.status,
         reason: data.reason,
+        ...sourceTimestamps(data),
       };
 
       if (data.roleId) {

@@ -165,6 +165,7 @@ export class DatabaseService {
           'idealTime', 'metadata', 'attendees', 'eventId',
           'startDateTime', 'endDateTime', 'onlineDetails',
           'autoEnroll', 'extra', 'registrationStartDate', 'registrationEndDate',
+          'sourceUpdatedAt',
         ],
         ['eventRepetitionId'],
       )
@@ -227,6 +228,7 @@ export class DatabaseService {
   async updateCohortMemberCustomFieldsById(
     cohortMembershipId: string,
     updates: Record<string, string | null | undefined>,
+    sourceUpdatedAt?: Date,
   ) {
     // Only allow specific columns to be updated
     const allowed = new Set([
@@ -274,7 +276,12 @@ export class DatabaseService {
       }
     });
 
-    setFragments.push(`"UpdatedAt" = CURRENT_TIMESTAMP`);
+    if (sourceUpdatedAt) {
+      setFragments.push(`"sourceUpdatedAt" = $${params.length + 1}`);
+      params.push(sourceUpdatedAt);
+    } else {
+      setFragments.push(`"sourceUpdatedAt" = CURRENT_TIMESTAMP`);
+    }
 
     params.push(cohortMembershipId);
 
@@ -346,7 +353,7 @@ export class DatabaseService {
             MemberStatus: cohortMemberData.MemberStatus,
             AcademicYearID: cohortMemberData.AcademicYearID,
             StatusReason: cohortMemberData.StatusReason,
-            UpdatedAt: cohortMemberData.UpdatedAt,
+            sourceUpdatedAt: cohortMemberData.sourceUpdatedAt,
           },
         );
 
@@ -423,7 +430,7 @@ export class DatabaseService {
         .into(AttendanceTracker)
         .values(baseRecord)
         .orUpdate(
-          [dayColumn],
+          [dayColumn, 'sourceUpdatedAt'],
           ['tenantId', 'userId', 'year', 'month', 'contextId'],
         )
         .execute();
@@ -444,7 +451,10 @@ export class DatabaseService {
       });
 
       if (existingRecord) {
-        const updateData = { [dayColumn]: attendanceValue };
+        const updateData: any = { [dayColumn]: attendanceValue };
+        if (attendanceData.sourceUpdatedAt) {
+          updateData.sourceUpdatedAt = attendanceData.sourceUpdatedAt;
+        }
         return this.attendanceTrackerRepo.update(
           existingRecord.atndId,
           updateData,
@@ -517,6 +527,7 @@ export class DatabaseService {
             'assessmentSummary',
             'assessmentType',
             'evaluatedBy',
+            'sourceUpdatedAt',
           ],
           ['assessTrackingId'],
         )
@@ -578,6 +589,7 @@ export class DatabaseService {
             'courseTrackingStatus',
             'courseTrackingStartDate',
             'courseTrackingEndDate',
+            'sourceUpdatedAt',
           ],
           ['userId', 'courseId', 'tenantId', 'certificateId'],
         )
@@ -635,8 +647,8 @@ export class DatabaseService {
 
   async upsertContentTracker(contentTrackerData: Partial<ContentTracker>) {
     try {
-      // Set updatedAt timestamp
-      contentTrackerData.updatedAt = new Date();
+      // Source update time comes from the event; fall back to now when the event has none
+      contentTrackerData.sourceUpdatedAt = contentTrackerData.sourceUpdatedAt ?? new Date();
 
       // Use database-level upsert with ON CONFLICT to avoid race conditions
       const result = await this.contentTrackerRepo
@@ -650,7 +662,7 @@ export class DatabaseService {
             'contentTrackingStatus',
             'timeSpent',
             'unitId',
-            'updatedAt',
+            'sourceUpdatedAt',
           ],
           ['userId', 'contentId', 'tenantId'],
         )
@@ -743,6 +755,7 @@ export class DatabaseService {
             tenantId: registrationData.tenantId,
             status: registrationData.status,
             tenantRegnDate: registrationData.tenantRegnDate,
+            sourceUpdatedAt: registrationData.sourceUpdatedAt,
             reason: registrationData.reason,
           };
 
@@ -776,6 +789,7 @@ export class DatabaseService {
             const updateData: Partial<RegistrationTracker> = {
               status: registrationData.status,
               tenantRegnDate: registrationData.tenantRegnDate,
+              sourceUpdatedAt: registrationData.sourceUpdatedAt,
               reason: registrationData.reason,
             };
 
@@ -832,6 +846,7 @@ export class DatabaseService {
             tenantId: registrationData.tenantId,
             status: registrationData.status,
             tenantRegnDate: registrationData.tenantRegnDate,
+            sourceUpdatedAt: registrationData.sourceUpdatedAt,
             reason: registrationData.reason,
           };
 
@@ -857,6 +872,7 @@ export class DatabaseService {
             const updateData: Partial<RegistrationTracker> = {
               status: registrationData.status,
               tenantRegnDate: registrationData.tenantRegnDate,
+              sourceUpdatedAt: registrationData.sourceUpdatedAt,
               reason: registrationData.reason,
             };
 
@@ -895,6 +911,7 @@ export class DatabaseService {
       completedOn?: Date | string | null;
       createdOn?: Date | string | null;
       certificateId?: string | null;
+      sourceUpdatedAt?: Date;
     },
   ) {
     // WHERE condition uses only tenantId, userId, and courseId
@@ -929,6 +946,10 @@ export class DatabaseService {
 
     if (update.certificateId !== undefined) {
       updatePayload.certificateId = update.certificateId || null;
+    }
+
+    if (update.sourceUpdatedAt) {
+      updatePayload.sourceUpdatedAt = update.sourceUpdatedAt;
     }
 
     return this.courseTrackerRepo.update(existing.courseTrackerId, updatePayload);
@@ -984,6 +1005,7 @@ export class DatabaseService {
             'StartDate',
             'EndDate',
             'CreatedBy',
+            'sourceUpdatedAt',
           ],
           ['ProjectId'],
         )
@@ -1062,6 +1084,7 @@ export class DatabaseService {
             'LearningResource',
             'CreatedBy',
             'UpdatedBy',
+            'sourceUpdatedAt',
           ],
           ['ProjectTaskId'],
         )
@@ -1288,7 +1311,7 @@ export class DatabaseService {
         .into(SurveyList)
         .values(data as any)
         .orUpdate(
-          ['SurveyName', 'TargetRole', 'Context', 'Type', 'IsActive', 'SurveyForm'],
+          ['SurveyName', 'TargetRole', 'Context', 'Type', 'IsActive', 'SurveyForm', 'sourceUpdatedAt'],
           ['SurveyID'],
         )
         .execute();
@@ -1305,6 +1328,7 @@ export class DatabaseService {
     context: string;
     type: string;
     surveyForm: any[];
+    sourceUpdatedAt?: Date;
   }) {
     try {
       await this.surveyListRepo.update(
@@ -1315,6 +1339,7 @@ export class DatabaseService {
           context: data.context,
           type: data.type,
           surveyForm: data.surveyForm,
+          sourceUpdatedAt: data.sourceUpdatedAt,
         },
       );
     } catch (error) {
@@ -1323,9 +1348,9 @@ export class DatabaseService {
     }
   }
 
-  async updateSurveyListActiveStatus(surveyId: string, isActive: boolean) {
+  async updateSurveyListActiveStatus(surveyId: string, isActive: boolean, sourceUpdatedAt?: Date) {
     try {
-      await this.surveyListRepo.update({ surveyId }, { isActive });
+      await this.surveyListRepo.update({ surveyId }, { isActive, sourceUpdatedAt });
     } catch (error) {
       this.logger.error(`updateSurveyListActiveStatus failed for ${surveyId}: ${error.message}`, error.stack);
       throw error;
@@ -1371,7 +1396,7 @@ export class DatabaseService {
         context: data.context,
         contextId: data.contextId,
         surveyResponseStatusIndividual: data.surveyResponseStatusIndividual,
-        updatedAt: data.updatedAt,
+        sourceUpdatedAt: data.updatedAt,
       };
       if (data.surveySummary && Object.keys(data.surveySummary).length > 0) {
         updatePayload.surveySummary = data.surveySummary;
@@ -1402,7 +1427,7 @@ export class DatabaseService {
           contextId: data.contextId,
           surveySummary: data.surveySummary,
           surveyResponseStatusIndividual: data.surveyResponseStatusIndividual,
-          updatedAt: data.updatedAt,
+          sourceUpdatedAt: data.updatedAt,
         },
       );
     } catch (error) {

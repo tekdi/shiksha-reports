@@ -2,9 +2,10 @@
 // Project.entity.ts
 // ==========================
 import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'Project' })
-export class Project {
+export class Project extends BaseTimestamps {
   @PrimaryColumn()
   ProjectId: string; // mongo string
 

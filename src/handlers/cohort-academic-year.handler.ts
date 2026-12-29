@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../services/database.service';
+import { sourceTimestamps } from '../utils/source-timestamps';
 
 @Injectable()
 export class CohortAcademicYearHandler {
@@ -34,7 +35,8 @@ export class CohortAcademicYearHandler {
         cohortAcYrMappingId,
         acYrId,
         cohortId,
-        tenantId 
+        tenantId,
+        ...sourceTimestamps(data),
       };
 
       await this.dbService.saveCohortAcademicYearData(payload);

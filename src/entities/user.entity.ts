@@ -1,7 +1,8 @@
 import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'Users' })
-export class User {
+export class User extends BaseTimestamps {
   @PrimaryColumn('uuid', { name: 'UserID' })
   userId: string;
 
@@ -226,21 +227,6 @@ export class User {
   })
   userGuardianName?: string;
 
-  @Column({
-    name: 'CreatedAt',
-    type: 'timestamp',
-    nullable: true,
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  createdAt?: Date;
-
-  @Column({
-    name: 'UpdatedAt',
-    type: 'timestamp',
-    nullable: true,
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  updatedAt?: Date;
 
   @Column({ name: 'CreatedBy', type: 'varchar', length: 100, nullable: true })
   createdBy?: string;

@@ -17,6 +17,7 @@ import { CohortMemberHandler } from 'src/handlers/cohort-member.handler';
 import { ProjectHandler } from 'src/handlers/project.handler';
 import { ContentMetadataHandler } from 'src/handlers/content-metadata.handler';
 import { SurveyHandler } from 'src/handlers/survey.handler';
+import { messageContext } from '../utils/source-timestamps';
 import { CohortAcademicYearHandler } from 'src/handlers/cohort-academic-year.handler';
 
 @Injectable()
@@ -132,7 +133,13 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
           const event = JSON.parse(value);
           // this.logger.debug(`Received event from topic [${topic}]: ${value}`);
 
-          await this.processEvent(topic, event);
+          // Make the broker timestamp available to transforms (fallback for sourceUpdatedAt)
+          const kafkaTs = Number(message.timestamp);
+          const kafkaTimestamp =
+            Number.isFinite(kafkaTs) && kafkaTs > 0 ? new Date(kafkaTs) : undefined;
+          await messageContext.run({ kafkaTimestamp }, () =>
+            this.processEvent(topic, event),
+          );
         } catch (error) {
           this.logger.error(
             `Error processing Kafka message: ${error.message}`,

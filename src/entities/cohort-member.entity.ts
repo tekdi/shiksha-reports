@@ -1,7 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'CohortMember', schema: 'public' })
-export class CohortMember {
+export class CohortMember extends BaseTimestamps {
   @PrimaryGeneratedColumn('uuid')
   CohortMemberID: string;
 
@@ -20,9 +21,4 @@ export class CohortMember {
   @Column({ type: 'uuid', nullable: false })
   AcademicYearID: string;
 
-  @Column({ type: 'timestamp', nullable: false})
-  CreatedAt: Date;
-
-  @Column({ type: 'timestamp', nullable: false })
-  UpdatedAt: Date;
 }

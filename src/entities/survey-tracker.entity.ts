@@ -1,5 +1,6 @@
 import { Entity, PrimaryColumn, Column, Index, ManyToOne, JoinColumn } from 'typeorm';
 import { SurveyList } from './survey-list.entity';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'SurveyTracker' })
 @Index('idx_tracker_survey', ['surveyId'])
@@ -7,7 +8,7 @@ import { SurveyList } from './survey-list.entity';
 @Index('idx_tracker_user', ['targetRoleUserId'])
 @Index('idx_tracker_status', ['surveyResponseStatusIndividual'])
 @Index('idx_tracker_context', ['context', 'contextId'])
-export class SurveyTracker {
+export class SurveyTracker extends BaseTimestamps {
   @PrimaryColumn('uuid', { name: 'SurveyTrackingID' })
   surveyTrackingId: string;
 
@@ -31,12 +32,6 @@ export class SurveyTracker {
 
   @Column({ name: 'SurveyResponseStatusIndividual', type: 'varchar', length: 20, nullable: false, default: 'in_progress' })
   surveyResponseStatusIndividual: string;
-
-  @Column({ name: 'CreatedAt', type: 'timestamptz', nullable: false })
-  createdAt: Date;
-
-  @Column({ name: 'UpdatedAt', type: 'timestamptz', nullable: false })
-  updatedAt: Date;
 
   @ManyToOne(() => SurveyList, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'SurveyID' })

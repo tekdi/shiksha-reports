@@ -1,7 +1,8 @@
 import { Entity, PrimaryColumn, Column } from 'typeorm';
+import { BaseTimestamps } from './base-timestamps.entity';
 
 @Entity({ name: 'ContentTracker' })
-export class ContentTracker {
+export class ContentTracker extends BaseTimestamps {
   @PrimaryColumn({ name: 'ContentTrackerID', type: 'uuid' })
   contentTrackerId: string;
 
@@ -40,17 +41,4 @@ export class ContentTracker {
   @Column({ name: 'TimeSpent', type: 'integer', default: 0 })
   timeSpent: number;
 
-  @Column({
-    name: 'CreatedAt',
-    type: 'timestamp',
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  createdAt: Date;
-
-  @Column({
-    name: 'UpdatedAt',
-    type: 'timestamp',
-    default: () => 'CURRENT_TIMESTAMP',
-  })
-  updatedAt: Date;
 }

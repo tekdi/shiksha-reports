@@ -28,12 +28,13 @@ export class SurveyHandler {
         context: data.contextType ?? null,
         contextId: null,
         type: data.surveyType ?? null,
-        createdAt: new Date(data.createdAt || timestamp),
         createdBy: data.createdBy,
         surveyRolloutStartDate: null,
         surveyRolloutEndDate: null,
         isActive: data.status === 'published',
         surveyForm,
+        sourceCreatedAt: new Date(data.createdAt || timestamp),
+        sourceUpdatedAt: new Date(data.updatedAt || data.createdAt || timestamp),
       });
 
       this.logger.log(`SurveyList inserted: ${data.surveyId}`);
@@ -45,7 +46,7 @@ export class SurveyHandler {
 
   async handleSurveyUpdated(event: any) {
     try {
-      const { data } = event;
+      const { data, timestamp } = event;
       if (!data?.surveyId) {
         this.logger.warn('SURVEY_UPDATED missing surveyId — skipping');
         return;
@@ -60,6 +61,7 @@ export class SurveyHandler {
         context: data.contextType ?? null,
         type: data.surveyType ?? null,
         surveyForm,
+        sourceUpdatedAt: new Date(data.updatedAt || timestamp),
       });
 
       this.logger.log(`SurveyList updated: ${data.surveyId}`);
@@ -71,13 +73,13 @@ export class SurveyHandler {
 
   async handleSurveyPublished(event: any) {
     try {
-      const { data } = event;
+      const { data, timestamp } = event;
       if (!data?.surveyId) {
         this.logger.warn('SURVEY_PUBLISHED missing surveyId — skipping');
         return;
       }
 
-      await this.dbService.updateSurveyListActiveStatus(data.surveyId, true);
+      await this.dbService.updateSurveyListActiveStatus(data.surveyId, true, new Date(data.updatedAt || timestamp));
       this.logger.log(`SurveyList published (isActive=true): ${data.surveyId}`);
     } catch (error) {
       this.logger.error(`handleSurveyPublished failed: ${error.message}`, error.stack);
@@ -87,13 +89,13 @@ export class SurveyHandler {
 
   async handleSurveyClosed(event: any) {
     try {
-      const { data } = event;
+      const { data, timestamp } = event;
       if (!data?.surveyId) {
         this.logger.warn('SURVEY_CLOSED missing surveyId — skipping');
         return;
       }
 
-      await this.dbService.updateSurveyListActiveStatus(data.surveyId, false);
+      await this.dbService.updateSurveyListActiveStatus(data.surveyId, false, new Date(data.updatedAt || timestamp));
       this.logger.log(`SurveyList closed (isActive=false): ${data.surveyId}`);
     } catch (error) {
       this.logger.error(`handleSurveyClosed failed: ${error.message}`, error.stack);
@@ -136,8 +138,8 @@ export class SurveyHandler {
         contextId: data.contextId ?? null,
         surveySummary: null,
         surveyResponseStatusIndividual: 'in_progress',
-        createdAt: new Date(timestamp),
-        updatedAt: new Date(timestamp),
+        sourceCreatedAt: new Date(timestamp),
+        sourceUpdatedAt: new Date(timestamp),
       });
 
       this.logger.log(`SurveyTracker inserted (RESPONSE_STARTED): ${data.responseId}`);
